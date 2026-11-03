@@ -85,6 +85,7 @@ export default function SchoolAdminLayout() {
     }
   })()
   const schoolName = auth?.user?.schoolName || auth?.user?.subDomain || slug
+  const schoolLogo = auth?.user?.logoUrl
   const adminName = auth?.user?.name || "Admin"
 
   const initials = adminName
@@ -124,7 +125,7 @@ export default function SchoolAdminLayout() {
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-base font-semibold tracking-tight text-sidebar-foreground">
-                {schoolName}
+                Kito Edu
               </p>
               <p className="text-xs font-medium text-muted-foreground">
                 School Admin
@@ -221,8 +222,16 @@ export default function SchoolAdminLayout() {
           </div>
           <div className="flex items-center justify-center">
             <span className="text-base font-semibold tracking-tight text-brand items-center gap-2 flex whitespace-nowrap">
-              <Zhipu className="size-6" />
-              Kito Edu
+              {schoolLogo ? (
+                <img
+                  src={schoolLogo}
+                  alt={`${schoolName} logo`}
+                  className="size-6 rounded object-contain"
+                />
+              ) : (
+                <Zhipu className="size-6" />
+              )}
+              {schoolName}
             </span>
           </div>
           <div className="flex items-center justify-end gap-2">

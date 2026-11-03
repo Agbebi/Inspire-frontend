@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from "react"
 import { useDispatch, useSelector } from "react-redux"
 import { toast } from "sonner"
-import { PlusIcon, PencilIcon, TrashIcon, BookUserIcon, EyeIcon, EyeOffIcon } from "lucide-react"
+import { PlusIcon, PencilIcon, TrashIcon, BookUserIcon, EyeIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,7 +18,20 @@ import {
 import { fetchClasses } from "@/store/admin/classSlice"
 import { fetchSubjects } from "@/store/admin/subjectSlice"
 
-const emptyForm = { name: "", email: "", password: "" }
+const emptyForm = { firstName: "", title: "", lastName: "", email: "" }
+const titles = ["Mr.", "Mrs.", "Ms.", "Miss", "Dr.", "Prof."]
+
+function getTeacherNameParts(teacher) {
+    if (teacher.firstName || teacher.lastName || teacher.title) {
+        return {
+            firstName: teacher.firstName || "",
+            title: teacher.title || "",
+            lastName: teacher.lastName || "",
+        }
+    }
+    const parts = (teacher.name || "").trim().split(/\s+/)
+    return { firstName: parts[0] || "", title: "", lastName: parts.slice(1).join(" ") }
+}
 
 export default function Teachers() {
     const dispatch = useDispatch()
@@ -29,7 +42,6 @@ export default function Teachers() {
     const [modalOpen, setModalOpen] = useState(false)
     const [editingId, setEditingId] = useState(null)
     const [formData, setFormData] = useState({ ...emptyForm })
-    const [showPassword, setShowPassword] = useState(false)
     const [assignments, setAssignments] = useState([])
 
     const [viewOpen, setViewOpen] = useState(false)
@@ -54,7 +66,7 @@ export default function Teachers() {
 
     function openEdit(teacher) {
         setEditingId(teacher._id)
-        setFormData({ name: teacher.name || "", email: teacher.email || "", password: "" })
+        setFormData({ ...getTeacherNameParts(teacher), email: teacher.email || "" })
         setAssignments((teacher.assignedSubjects || []).map((a) => ({ classId: a.classId, subjectId: a.subjectId })))
         setModalOpen(true)
     }
@@ -98,8 +110,7 @@ export default function Teachers() {
     async function handleSubmit(e) {
         e.preventDefault()
         const assignedSubjects = buildAssignedSubjects()
-        const payload = { name: formData.name, email: formData.email, assignedSubjects }
-        if (!editingId || formData.password) payload.password = formData.password
+        const payload = { ...formData, assignedSubjects }
         try {
             if (editingId) {
                 await dispatch(updateTeacher({ id: editingId, data: payload })).unwrap()
@@ -209,32 +220,38 @@ export default function Teachers() {
                 }
             >
                 <form id="teacher-form" onSubmit={handleSubmit} className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="name">Name</Label>
-                        <Input id="name" required value={formData.name} onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))} placeholder="Jane Doe" />
+                    <div className="grid gap-4 sm:grid-cols-[1fr_7rem_1fr]">
+                        <div className="space-y-2">
+                            <Label htmlFor="firstName">First name</Label>
+                            <Input id="firstName" required value={formData.firstName} onChange={(e) => setFormData((p) => ({ ...p, firstName: e.target.value }))} placeholder="Jane" />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="title">Title</Label>
+                            <select
+                                id="title"
+                                required={!editingId}
+                                value={formData.title}
+                                onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
+                                className="select-premium w-full"
+                            >
+                                <option value="">Select</option>
+                                {titles.map((title) => <option key={title} value={title}>{title}</option>)}
+                            </select>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="lastName">Last name</Label>
+                            <Input id="lastName" required value={formData.lastName} onChange={(e) => setFormData((p) => ({ ...p, lastName: e.target.value }))} placeholder="Doe" />
+                        </div>
                     </div>
                     <div className="space-y-2">
                         <Label htmlFor="email">Email</Label>
                         <Input id="email" type="email" required value={formData.email} onChange={(e) => setFormData((p) => ({ ...p, email: e.target.value }))} placeholder="jane@school.com" />
                     </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="password">Password {editingId && "(leave blank to keep)"}</Label>
-                        <div className="relative">
-                            <Input id="password" type={showPassword ? "text" : "password"} required={!editingId} autoComplete="new-password" value={formData.password} onChange={(e) => setFormData((p) => ({ ...p, password: e.target.value }))} placeholder="••••••••" className="h-10 pr-10" />
-                            <button
-                                type="button"
-                                onClick={() => setShowPassword((prev) => !prev)}
-                                aria-label={showPassword ? "Hide password" : "Show password"}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                            >
-                                {showPassword ? (
-                                    <EyeOffIcon className="size-4" />
-                                ) : (
-                                    <EyeIcon className="size-4" />
-                                )}
-                            </button>
-                        </div>
-                    </div>
+                    <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+                        {editingId
+                            ? "If you change the last name, it becomes the teacher's new temporary password and they will be asked to change it at their next login."
+                            : "The teacher's last name will be used as their temporary password. They must change it when they first log in."}
+                    </p>
 
                     <div className="space-y-2">
                         <Label>Assign classes &amp; subjects</Label>

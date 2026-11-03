@@ -1,4 +1,4 @@
-import { Navigate, useParams, Outlet } from "react-router-dom"
+import { Navigate, useLocation, useParams, Outlet } from "react-router-dom"
 import TeacherLayout from "@/components/auth/teacherlayout"
 
 function getSchoolAuth() {
@@ -12,6 +12,7 @@ function getSchoolAuth() {
 
 export default function TeacherAuthGuard() {
   const { slug } = useParams()
+  const location = useLocation()
   const auth = getSchoolAuth()
   const user = auth?.user
 
@@ -29,6 +30,10 @@ export default function TeacherAuthGuard() {
 
   if (!matchesSlug) {
     return <Navigate to={`/auth/school/${slug}/login`} replace />
+  }
+
+  if (user.mustChangePassword && !location.pathname.endsWith("/teacher/change-password")) {
+    return <Navigate to={`/${slug}/teacher/change-password`} replace />
   }
 
   return (

@@ -33,6 +33,7 @@ export default function ParentLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const schoolName = parentAuth?.user?.schoolName || parentAuth?.user?.subDomain || "School"
+  const schoolLogo = parentAuth?.user?.logoUrl
   const parentName = parentAuth?.user?.name || "Parent"
 
   function handleLogout() {
@@ -70,7 +71,7 @@ export default function ParentLayout() {
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-semibold tracking-tight text-sidebar-foreground">
-              {schoolName}
+              Kito Edu
             </p>
             <p className="text-xs font-medium text-muted-foreground">Parent Portal</p>
           </div>
@@ -148,8 +149,16 @@ export default function ParentLayout() {
               <PanelLeftIcon className="size-5" />
             </button>
             <span className="hidden text-sm font-semibold tracking-tight text-brand items-center gap-2 sm:flex">
-              <Zhipu className="size-5" />
-              Kito Edu
+              {schoolLogo ? (
+                <img
+                  src={schoolLogo}
+                  alt={`${schoolName} logo`}
+                  className="size-5 rounded object-contain"
+                />
+              ) : (
+                <Zhipu className="size-5" />
+              )}
+              {schoolName}
             </span>
           </div>
           <div className="ml-auto flex items-center gap-2">

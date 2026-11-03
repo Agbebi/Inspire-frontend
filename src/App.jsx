@@ -30,6 +30,7 @@ import TeacherAuthGuard from "./components/common/teacherauthguard";
 import TeacherDashboard from "./pages/teacher/dashboard";
 import TeacherClasses from "./pages/teacher/classes";
 import TeacherResults from "./pages/teacher/results";
+import TeacherChangePassword from "./pages/teacher/change-password";
 import StudentLogin from "./pages/student-login";
 import StudentCycles from "./pages/student/student-cycles";
 import StudentResultView from "./pages/student/student-result-view";
@@ -112,6 +113,7 @@ function App() {
             <Route path="/:slug/teacher" element={<TeacherAuthGuard />}>
               <Route index element={<TeacherDashboard />} />
               <Route path="dashboard" element={<TeacherDashboard />} />
+              <Route path="change-password" element={<TeacherChangePassword />} />
               <Route path="classes" element={<TeacherClasses />} />
               <Route path="results" element={<TeacherResults />} />
             </Route>

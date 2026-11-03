@@ -1,7 +1,6 @@
 import { useLocation, useParams } from "react-router-dom";
 import {
   ArrowLeftIcon,
-  SchoolIcon,
   ClipboardCheckIcon,
   PrinterIcon,
   CalendarIcon,

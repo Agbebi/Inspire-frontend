@@ -39,18 +39,19 @@ export default function TeacherLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [teacherName, setTeacherName] = useState(null)
 
-  const schoolName = (() => {
+  const schoolAuth = (() => {
     try {
       const raw = localStorage.getItem("school_auth")
       if (raw) {
-        const auth = JSON.parse(raw)
-        return auth?.user?.schoolName || auth?.user?.subDomain || slug
+        return JSON.parse(raw)
       }
     } catch {
       // ignore
     }
-    return slug
+    return null
   })()
+  const schoolName = schoolAuth?.user?.schoolName || schoolAuth?.user?.subDomain || slug
+  const schoolLogo = schoolAuth?.user?.logoUrl
 
   useEffect(() => {
     async function loadTeacher() {
@@ -102,7 +103,7 @@ export default function TeacherLayout() {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-base font-semibold tracking-tight text-sidebar-foreground">
-                  {schoolName}
+                  Kito Edu
                 </p>
                 <p className="text-xs font-medium text-muted-foreground">
                   Teacher Portal
@@ -186,8 +187,16 @@ export default function TeacherLayout() {
                       <PanelLeftIcon className="size-5" />
               </button>
               <span className="hidden text-sm font-semibold tracking-tight text-brand items-center gap-2 sm:flex">
-                <Zhipu className="size-5" />
-                Kito Edu
+                {schoolLogo ? (
+                  <img
+                    src={schoolLogo}
+                    alt={`${schoolName} logo`}
+                    className="size-5 rounded object-contain"
+                  />
+                ) : (
+                  <Zhipu className="size-5" />
+                )}
+                {schoolName}
               </span>
             </div>
             <div className="ml-auto flex items-center gap-2">

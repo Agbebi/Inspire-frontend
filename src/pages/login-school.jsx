@@ -64,7 +64,7 @@ export default function LoginSchool() {
       if (user.role === "admin") {
         navigate(`/${slug}/admin/dashboard`)
       } else if (user.role === "teacher") {
-        navigate(`/${slug}/teacher/dashboard`)
+        navigate(user.mustChangePassword ? `/${slug}/teacher/change-password` : `/${slug}/teacher/dashboard`)
       } else if (user.role === "student") {
         navigate(`/${slug}/student/dashboard`)
       } else {

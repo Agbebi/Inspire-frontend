@@ -84,7 +84,7 @@ export default function TeacherDashboard() {
             Teacher Portal
           </p>
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-[2.75rem] sm:leading-tight">
-            Welcome back, {teacher.name}
+            Welcome back, {teacher.title ? `${teacher.title} ` : ""}{teacher.name}
           </h1>
           <p className="text-base text-muted-foreground">{teacher.email}</p>
         </div>
