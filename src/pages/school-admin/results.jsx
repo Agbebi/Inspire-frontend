@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react"
-import { ArrowLeftIcon, ClipboardCheckIcon, UsersIcon, SchoolIcon, AlertTriangleIcon } from "lucide-react"
+import { ArrowLeftIcon, ClipboardCheckIcon, UsersIcon, SchoolIcon, AlertTriangleIcon, PrinterIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import Modal from "@/components/common/modal"
@@ -8,6 +8,7 @@ import CycleSelector from "@/components/common/cycle-selector"
 import { useCycle } from "@/components/common/use-cycle"
 import API from "@/api/axios"
 import { toast } from "sonner"
+import ResultPrintout from "@/components/common/result-printout"
 
 function toSentenceCase(str) {
     if (!str) return "—"
@@ -28,6 +29,7 @@ export default function Results() {
     const [missing, setMissing] = useState([])
     const [missingLoading, setMissingLoading] = useState(false)
     const [caConfig, setCaConfig] = useState({ caCount: 3, caMaxScores: [10, 10, 20], examMaxScore: 70 })
+    const [schoolProfile, setSchoolProfile] = useState({})
 
     useEffect(() => {
         async function loadClasses() {
@@ -39,6 +41,7 @@ export default function Results() {
                 ])
                 setClasses(cRes.data?.data || [])
                 const settings = sRes.data?.data || {}
+                setSchoolProfile(settings)
                 const count = settings.caConfig?.caCount || 3
                 setCaConfig({
                     caCount: count,
@@ -146,12 +149,26 @@ export default function Results() {
         return Array.from(map.values()).sort((a, b) => (a.className || "").localeCompare(b.className || ""))
     }, [results])
 
+    const totalScore = results.reduce((sum, result) => sum + (Number(result.total) || 0), 0)
+    const averageScore = results.length ? totalScore / results.length : 0
+    const overallGrade = schoolProfile.gradingScale?.find(
+        (grade) => averageScore >= grade.minScore && averageScore <= grade.maxScore,
+    )
+    const printStudent = selectedStudent
+        ? {
+            ...selectedStudent,
+            className: selectedClass?.name || selectedStudent.currentClassId?.name,
+            classArm: selectedClass?.arm || selectedStudent.currentClassId?.arm,
+        }
+        : {}
+
     if (loading && view === "classes") {
         return <PageLoading message="Loading classes…" />
     }
 
     return (
-        <div className="space-y-8">
+        <div className="result-print-root space-y-8">
+          <div className="result-screen">
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                 <div className="space-y-2">
                     <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">Academic</p>
@@ -163,9 +180,16 @@ export default function Results() {
                     </p>
                 </div>
                 {view !== "classes" && (
-                    <Button variant="outline" size="sm" onClick={goBack}>
-                        <ArrowLeftIcon className="mr-2 size-4" /> Back
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button variant="outline" size="sm" onClick={goBack}>
+                            <ArrowLeftIcon className="mr-2 size-4" /> Back
+                        </Button>
+                        {view === "report" && results.length > 0 && (
+                            <Button variant="outline" size="sm" onClick={() => window.print()}>
+                                <PrinterIcon className="mr-2 size-4" /> Print Result
+                            </Button>
+                        )}
+                    </div>
                 )}
                 {view === "classes" && (
                     <Button variant="outline" size="sm" onClick={checkMissing} className="gap-1.5">
@@ -290,6 +314,7 @@ export default function Results() {
                                                     )}
                                                     <th className="text-left">Exam</th>
                                                     <th className="text-left">Total</th>
+                                                    <th className="text-left">Position</th>
                                                     <th className="text-left">Grade</th>
                                                     <th className="text-left">Remark</th>
                                                     <th className="text-left">Teacher</th>
@@ -306,6 +331,7 @@ export default function Results() {
                                                         )}
                                                         <td className="text-muted-foreground">{r.exam ?? "—"}</td>
                                                         <td className="font-medium text-foreground">{r.total ?? "—"}</td>
+                                                        <td className="text-muted-foreground">{r.subjectPosition ?? "—"}</td>
                                                         <td className="text-foreground">{r.grade || "—"}</td>
                                                         <td className="text-muted-foreground">{toSentenceCase(r.remark)}</td>
                                                         <td className="text-muted-foreground">{r.teacherId?.name || "—"}</td>
@@ -355,6 +381,21 @@ export default function Results() {
                     </div>
                 )}
             </Modal>
+          </div>
+          {view === "report" && results.length > 0 && (
+            <ResultPrintout
+                student={printStudent}
+                school={schoolProfile}
+                scores={results}
+                cycle={results.find((result) => result.cycleId)?.cycleId}
+                caCount={caConfig.caCount}
+                totalInClass={students.length}
+                totalScore={totalScore}
+                averageScore={averageScore}
+                gradingScale={schoolProfile.gradingScale || []}
+                principalRemark={overallGrade?.remark}
+            />
+          )}
         </div>
     )
 }

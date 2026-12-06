@@ -184,6 +184,311 @@
   }
 }
 
+.result-printout {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  html,
+  body,
+  #root {
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .result-watermark {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  .result-printout,
+  .result-printout * {
+    visibility: visible !important;
+  }
+
+  .result-printout {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    display: block !important;
+    width: 100% !important;
+    color: #111 !important;
+    background: #fff !important;
+    font-family: Arial, sans-serif !important;
+    font-size: 8pt !important;
+    line-height: 1.25 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .report-watermark {
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    width: 90mm;
+    max-height: 120mm;
+    object-fit: contain;
+    opacity: 0.07;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .report-card-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .report-school-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 42mm;
+    align-items: center;
+    gap: 5mm;
+    min-height: 29mm;
+    padding: 3mm 0;
+    border-top: 2mm solid #2874a5;
+    border-bottom: 1px solid #b8cad6;
+  }
+
+  .report-school-brand {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 4mm;
+  }
+
+  .report-school-logo-frame {
+    display: grid;
+    width: 21mm;
+    height: 21mm;
+    flex: 0 0 21mm;
+    place-items: center;
+    padding: 1.5mm;
+    border: 1px solid #d5e0e7;
+    border-radius: 2mm;
+    background: #fff !important;
+  }
+
+  .report-school-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .report-school-copy {
+    min-width: 0;
+  }
+
+  .report-school-copy h1 {
+    margin: 0;
+    color: #2874a5;
+    font-size: 17pt;
+    line-height: 1.05;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .report-school-address,
+  .report-school-copy .report-motto {
+    margin: 1mm 0 0;
+    font-size: 8pt;
+  }
+
+  .report-school-copy .report-motto {
+    color: #a94765;
+    font-style: italic;
+  }
+
+  .report-term-panel {
+    display: flex;
+    min-height: 21mm;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2mm 3mm;
+    border-left: 1mm solid #a94765;
+    background: #f3f8fb !important;
+  }
+
+  .report-term-panel span {
+    color: #245c83;
+    font-size: 7pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .report-term-panel strong {
+    margin-top: 1mm;
+    color: #a94765;
+    font-size: 11pt;
+    text-transform: uppercase;
+  }
+
+  .report-term-panel small {
+    margin-top: 0.5mm;
+    font-size: 8pt;
+  }
+
+  .report-student-details {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 2mm 4mm;
+    margin: 3mm 0;
+  }
+
+  .report-student-details div {
+    display: flex;
+    min-height: 6mm;
+    align-items: baseline;
+    gap: 1.5mm;
+    border-bottom: 1px dotted #555;
+  }
+
+  .report-student-details span {
+    flex-shrink: 0;
+    color: #3476a5;
+    font-size: 7pt;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .report-student-details strong {
+    font-size: 8pt;
+  }
+
+  .report-subject-table,
+  .report-rating-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .report-subject-table th,
+  .report-subject-table td,
+  .report-rating-table th,
+  .report-rating-table td {
+    border: 1px solid #3476a5;
+    padding: 1.2mm 1mm;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .report-subject-table th,
+  .report-rating-table th {
+    color: #245c83;
+    background: #eaf3f8 !important;
+    font-size: 6.5pt;
+    text-transform: uppercase;
+  }
+
+  .report-subject-table th:first-child,
+  .report-subject-table td:first-child {
+    width: 23%;
+    text-align: left;
+  }
+
+  .report-subject-table th:last-child,
+  .report-subject-table td:last-child {
+    width: 15%;
+    text-align: left;
+  }
+
+  .report-subject-table tr,
+  .report-rating-table tr {
+    break-inside: avoid;
+  }
+
+  .report-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2mm;
+    margin: 3mm 0;
+    padding: 2mm;
+    border: 1px solid #3476a5;
+    background: #f3f8fb !important;
+  }
+
+  .report-summary div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1mm;
+  }
+
+  .report-summary span {
+    font-size: 7pt;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .report-rating-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5mm;
+  }
+
+  .report-rating-table td {
+    height: 5mm;
+    text-align: left;
+  }
+
+  .report-rating-table td:last-child {
+    width: 18%;
+  }
+
+  .report-remarks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4mm 6mm;
+    margin-top: 12mm;
+  }
+
+  .report-remarks div {
+    min-height: 17mm;
+  }
+
+  .report-remarks strong {
+    display: block;
+    color: #245c83;
+    border-bottom: 1px solid #3476a5;
+    padding-bottom: 1mm;
+    font-size: 7pt;
+    text-transform: uppercase;
+  }
+
+  .report-remarks p {
+    margin: 1mm 0 0;
+    font-size: 7pt;
+  }
+
+  .report-next-term {
+    display: flex;
+    align-items: baseline;
+    gap: 3mm;
+    margin-top: 2mm;
+    color: #a94765;
+    font-size: 8pt;
+    text-transform: uppercase;
+  }
+
+  .report-next-term span {
+    flex: 1;
+    height: 5mm;
+    border-bottom: 1px solid #a94765;
+  }
+}
+
 .home-shell {
   --home-ink: #10120f;
   --home-panel: #171a15;

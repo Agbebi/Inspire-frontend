@@ -7,7 +7,6 @@ import {
   CheckCircle2Icon,
 } from "lucide-react";
 
-import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -15,6 +14,7 @@ import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 import API from "@/api/axios";
 import { toast } from "sonner";
+import ResultPrintout from "@/components/common/result-printout";
 
 function getGradeColor(grade) {
   switch (grade) {
@@ -42,8 +42,6 @@ export default function StudentResultView() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const { theme, setTheme } = useTheme();
-
   const [resultData, setResultData] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -184,27 +182,10 @@ export default function StudentResultView() {
   });
 
   function handlePrint() {
-    const previousTheme = theme;
-    setTheme("light");
-    const doPrint = () => {
-      window.onafterprint = () => {
-        setTheme(previousTheme);
-        window.onafterprint = null;
-      };
-      window.print();
-    };
-    const nextFrame = () =>
-      requestAnimationFrame(() => requestAnimationFrame(doPrint));
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(nextFrame).catch(nextFrame);
-    } else {
-      nextFrame();
-    }
+    window.print();
   }
 
   const sessionTermLabel = cycle ? `${cycle.session} — ${cycle.term}` : "";
-
-  console.log(school, "School name");
 
   return (
     <div className="result-print-root min-h-svh overflow-auto bg-muted/30 p-4 lg:p-8">
@@ -299,17 +280,18 @@ export default function StudentResultView() {
                     }
                 }
             `}</style>
-      {school.logoUrl && (
-        <img
-          src={school.logoUrl}
-          alt=""
-          className="result-watermark fixed inset-0 m-auto h-[70vh] w-auto max-w-[75vw] rotate-[-15deg] select-none pointer-events-none object-contain opacity-[0.06]"
-        />
-      )}
-      <div className="absolute top-4 right-4 no-print">
-        <ThemeToggle />
-      </div>
-      <div className="mx-auto max-w-3xl space-y-6">
+      <div className="result-screen">
+        {school.logoUrl && (
+          <img
+            src={school.logoUrl}
+            alt=""
+            className="result-watermark fixed inset-0 m-auto h-[70vh] w-auto max-w-[75vw] rotate-[-15deg] select-none pointer-events-none object-contain opacity-[0.06]"
+          />
+        )}
+        <div className="absolute top-4 right-4 no-print">
+          <ThemeToggle />
+        </div>
+        <div className="mx-auto max-w-3xl space-y-6">
         <div className="flex items-center justify-between no-print">
           <Button
             variant="ghost"
@@ -323,15 +305,17 @@ export default function StudentResultView() {
           >
             <ArrowLeftIcon className="size-4" /> Back to Results
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handlePrint}
-            className="gap-1.5"
-          >
-            <PrinterIcon className="size-4" /> Print Result
-          </Button>
-        </div>
+          {scores.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handlePrint}
+              className="gap-1.5"
+            >
+              <PrinterIcon className="size-4" /> Print Result
+            </Button>
+          )}
+          </div>
 
         <Card>
           <CardHeader className="space-y-1 text-center">
@@ -513,6 +497,9 @@ export default function StudentResultView() {
                           Class Avg
                         </th>
                         <th className="px-4 py-3 font-medium text-center">
+                          Position
+                        </th>
+                        <th className="px-4 py-3 font-medium text-center">
                           Grade
                         </th>
                         <th className="px-4 py-3 font-medium">Remark</th>
@@ -551,6 +538,9 @@ export default function StudentResultView() {
                           </td>
                           <td className="px-4 py-3 text-center">
                             {score.classAverage ?? "—"}
+                          </td>
+                          <td className="px-4 py-3 text-center">
+                            {score.subjectPosition ?? "—"}
                           </td>
                           <td className="px-4 py-3 text-center">
                             <span
@@ -613,6 +603,20 @@ export default function StudentResultView() {
           </>
         )}
       </div>
+      </div>
+      {scores.length > 0 && <ResultPrintout
+        student={student}
+        school={school}
+        scores={scores}
+        cycle={cycle}
+        caCount={caCount}
+        position={position}
+        totalInClass={totalInClass}
+        totalScore={computedTotalScore}
+        averageScore={computedAverageScore}
+        gradingScale={gradingScale}
+        principalRemark={displayPrincipalRemark}
+      />}
     </div>
   );
 }
