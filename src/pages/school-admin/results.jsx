@@ -392,6 +392,7 @@ export default function Results() {
                 totalInClass={students.length}
                 totalScore={totalScore}
                 averageScore={averageScore}
+                position={results[0]?.position}
                 gradingScale={schoolProfile.gradingScale || []}
                 principalRemark={overallGrade?.remark}
             />
